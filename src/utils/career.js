@@ -239,3 +239,59 @@ export function projectIdFromHash(hash, projects) {
   }
   return projects.some((project) => project.id === id) ? id : null
 }
+
+// 소개의 첫 문장은 머리글로, 나머지는 본문으로 쓴다. 마침표 뒤에 공백이 있어야 문장의 끝이다.
+export function splitIntro(intro) {
+  if (typeof intro !== 'string') return { lead: '', rest: '' }
+  const match = intro.trim().match(/^(.+?[.!?])\s+(.+)$/s)
+  return match ? { lead: match[1], rest: match[2] } : { lead: intro.trim(), rest: '' }
+}
+
+export function projectImages(project) {
+  const images = project?.images
+  if (!Array.isArray(images)) return []
+  return images.filter((image) => typeof image?.src === 'string' && image.src !== '')
+}
+
+// 첫 화면의 모니터에 처음 올릴 프로젝트. 목록은 최신순이다.
+export function featuredProjectId(projects) {
+  const featured = projects.find((project) => projectImages(project).length > 0) ?? projects[0]
+  return featured?.id ?? null
+}
+
+// 최신순 목록에서 앞뒤 프로젝트를 찾는다. position은 오래된 순으로 센 번호다.
+export function projectNeighbors(projects, id) {
+  const total = projects.length
+  const index = projects.findIndex((project) => project.id === id)
+  if (index === -1) return { older: null, newer: null, position: 0, total }
+  return {
+    older: projects[index + 1]?.id ?? null,
+    newer: projects[index - 1]?.id ?? null,
+    position: total - index,
+    total,
+  }
+}
+
+export function trackCounts(projects) {
+  const counts = Object.fromEntries(TRACKS.map((track) => [track.id, 0]))
+  for (const project of projects) {
+    for (const trackId of roleTracks(project.role).tracks) counts[trackId] += 1
+  }
+  return counts
+}
+
+// 여러 번 쓴 기술은 막대로, 나머지는 촘촘한 목록으로 보여 준다
+export function splitTechIndex(techIndex, { minCount = 3, limit = 16 } = {}) {
+  const top = techIndex.filter((tech) => tech.count >= minCount).slice(0, limit)
+  const picked = new Set(top)
+  return { top, rest: techIndex.filter((tech) => !picked.has(tech)) }
+}
+
+// 기술을 쓴 기간을 [startYear, endYear) 축 위의 백분율로 바꾼다
+export function techSpan(tech, startYear, endYear) {
+  if (tech.firstYear === null || tech.lastYear === null) return null
+  const span = endYear - startYear
+  const from = Math.max(tech.firstYear, startYear)
+  const to = Math.min(tech.lastYear + 1, endYear)
+  return { left: ((from - startYear) / span) * 100, width: (Math.max(to - from, 0) / span) * 100 }
+}

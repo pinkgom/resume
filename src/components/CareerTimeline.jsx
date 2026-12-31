@@ -1,14 +1,15 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
+import { WRAP } from './layout'
 import { TRACK_BG } from './trackStyles'
 
-const LANE_HEIGHT = 16
+const LANE_HEIGHT = 14
 const LANE_GAP = 4
-const TRACK_PADDING = 10
-const HINT = '클립을 누르면 해당 기록으로 이동합니다. 빗금은 예정된 기간입니다.'
+const TRACK_PADDING = 8
+const HINT = '클립을 누르면 위 화면에 그 프로젝트가 뜹니다. 빗금은 예정된 기간입니다.'
 
 const trackHeight = (laneCount) => laneCount * LANE_HEIGHT + (laneCount - 1) * LANE_GAP + TRACK_PADDING * 2
 
-const CareerTimeline = ({ timeline, filter, visibleIds, onToggleTrack, onOpenProject }) => {
+const CareerTimeline = ({ timeline, visibleIds, selectedId, onSelectProject }) => {
   const scrollerRef = useRef(null)
   const [active, setActive] = useState(null)
   const { axisStart, axisEnd, now, years, tracks } = timeline
@@ -25,13 +26,13 @@ const CareerTimeline = ({ timeline, filter, visibleIds, onToggleTrack, onOpenPro
 
   return (
     <section id="timeline" aria-labelledby="timeline-title" className="border-y border-rule">
-      <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-8">
+      <div className={`${WRAP} pb-4 pt-6`}>
         <h2 id="timeline-title" className="sr-only">
           경력 타임라인
         </h2>
         <div ref={scrollerRef} className="overflow-x-auto">
           <div
-            className="grid min-w-[960px] grid-cols-[4.5rem_1fr]"
+            className="grid min-w-[920px] grid-cols-[4.75rem_1fr]"
             style={{
               '--now': percent(now - axisStart),
               gridTemplateRows: `1.5rem repeat(${tracks.length}, auto) 1.5rem`,
@@ -50,7 +51,9 @@ const CareerTimeline = ({ timeline, filter, visibleIds, onToggleTrack, onOpenPro
                   style={{ left: percent(year * 12 - axisStart) }}
                 >
                   {(year - years[0]) % 2 === 0 && (
-                    <span className="absolute left-1 top-0 text-xs tabular-nums text-ink-soft">{year}</span>
+                    <span className="absolute left-1 top-0 whitespace-nowrap text-xs tabular-nums text-ink-soft">
+                      {year}
+                    </span>
                   )}
                 </span>
               ))}
@@ -62,27 +65,23 @@ const CareerTimeline = ({ timeline, filter, visibleIds, onToggleTrack, onOpenPro
 
             {tracks.map((track, index) => (
               <Fragment key={track.id}>
-                <button
-                  type="button"
-                  onClick={() => onToggleTrack(track.id)}
-                  aria-pressed={filter.track === track.id}
-                  className={`sticky left-0 z-10 flex items-center gap-2 border-t border-rule bg-paper pr-2 text-left text-sm ${
-                    filter.track === track.id ? 'font-semibold underline underline-offset-4' : ''
-                  }`}
+                <div
+                  className="sticky left-0 z-10 flex items-center gap-2 border-t border-rule bg-paper pr-2 text-sm"
                   style={{ gridColumn: 1, gridRow: index + 2 }}
                 >
                   <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-sm ${TRACK_BG[track.id]}`} />
                   {track.label}
-                </button>
+                </div>
                 <div
                   className="timeline-row relative border-t border-rule"
                   style={{ gridColumn: 2, gridRow: index + 2, height: trackHeight(track.laneCount) }}
                 >
                   {track.clips.map((clip) => (
-                    <a
+                    <button
                       key={clip.id}
-                      href={`#${clip.id}`}
+                      type="button"
                       aria-label={`${clip.name}, ${clip.periodLabel}, ${track.label}`}
+                      aria-pressed={clip.id === selectedId}
                       className={`timeline-clip ${TRACK_BG[track.id]}`}
                       data-dim={!visibleIds.has(clip.id)}
                       data-active={active?.id === clip.id}
@@ -91,7 +90,7 @@ const CareerTimeline = ({ timeline, filter, visibleIds, onToggleTrack, onOpenPro
                         width: percent(clip.end - clip.start),
                         top: TRACK_PADDING + clip.lane * (LANE_HEIGHT + LANE_GAP),
                       }}
-                      onClick={() => onOpenProject(clip.id)}
+                      onClick={() => onSelectProject(clip.id)}
                       onMouseEnter={() => setActive(clip)}
                       onMouseLeave={() => setActive(null)}
                       onFocus={() => setActive(clip)}
@@ -103,7 +102,7 @@ const CareerTimeline = ({ timeline, filter, visibleIds, onToggleTrack, onOpenPro
                           style={{ width: `${((clip.end - clip.plannedFrom) / (clip.end - clip.start)) * 100}%` }}
                         />
                       )}
-                    </a>
+                    </button>
                   ))}
                 </div>
               </Fragment>
@@ -123,7 +122,7 @@ const CareerTimeline = ({ timeline, filter, visibleIds, onToggleTrack, onOpenPro
             </div>
           </div>
         </div>
-        <p aria-hidden="true" className="mt-3 min-h-[1.5rem] text-sm text-ink-soft">
+        <p aria-hidden="true" className="mt-2 min-h-[1.5rem] text-sm text-ink-soft">
           {active ? `${active.name}, ${active.periodLabel}` : HINT}
         </p>
       </div>

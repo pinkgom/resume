@@ -6,9 +6,14 @@
   /* 색 토큰. 값은 "R G B". tailwind.config.js에서 이름을 붙인다. */
   :root {
     --paper: 237 240 243;
+    --surface: 246 248 250;
+    --raised: 226 231 236;
     --ink: 22 33 44;
     --ink-soft: 90 102 115;
     --rule: 197 205 214;
+    --well: 12 20 27;
+    --well-ink: 228 234 240;
+    --well-soft: 147 161 174;
     --playhead: 226 58 46;
     --track-pm: 173 122 10;
     --track-architect: 30 142 153;
@@ -19,9 +24,14 @@
 
   .dark {
     --paper: 16 26 35;
+    --surface: 21 33 44;
+    --raised: 28 42 54;
     --ink: 228 234 240;
     --ink-soft: 147 161 174;
     --rule: 43 58 71;
+    --well: 10 17 24;
+    --well-ink: 228 234 240;
+    --well-soft: 147 161 174;
     --playhead: 255 90 79;
     --track-pm: 224 176 64;
     --track-architect: 79 184 194;
@@ -55,14 +65,51 @@
 }
 
 @layer components {
+  /* 색과 배경만 바뀌는 누름·올림 반응. 속도와 곡선은 이 한 가지로 통일한다. */
+  .tone {
+    transition-property: color, background-color, border-color;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .text-link {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: rgb(var(--rule));
+    transition: text-decoration-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .text-link:hover {
+    text-decoration-color: rgb(var(--ink));
+  }
+
+  .icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   .timeline-clip {
     position: absolute;
     display: block;
-    height: 16px;
+    height: 14px;
     min-width: 6px;
     border-radius: 2px;
     /* 같은 줄에서 맞닿은 클립을 구분한다 */
     border-right: 1px solid rgb(var(--paper));
+    transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 줄 사이의 틈까지 누를 수 있게 한다 */
+  .timeline-clip::after {
+    content: '';
+    position: absolute;
+    inset: -2px 0;
   }
 
   .timeline-clip[data-dim='true'] {
@@ -70,8 +117,15 @@
   }
 
   .timeline-clip[data-active='true'] {
+    outline: 2px solid rgb(var(--ink-soft));
+    outline-offset: 1px;
+  }
+
+  /* 모니터에 올라가 있는 프로젝트 */
+  .timeline-clip[aria-pressed='true'] {
     outline: 2px solid rgb(var(--ink));
     outline-offset: 1px;
+    z-index: 1;
   }
 
   /* 예정 구간: 배경색 빗금으로 클립 색을 덜어 낸다 */
@@ -103,14 +157,23 @@
   }
 }
 
-/* 페이지를 열 때 한 번: 플레이헤드가 시작에서 오늘까지 가고, 지나간 자리에 클립이 드러난다 */
 @media (prefers-reduced-motion: no-preference) {
+  /* 페이지를 열 때 한 번: 플레이헤드가 시작에서 오늘까지 가고, 지나간 자리에 클립이 드러난다 */
   .timeline-playhead {
     animation: playhead-sweep 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   .timeline-row {
     animation: clip-reveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  /* 모니터의 화면이 바뀔 때 */
+  .monitor-shot {
+    animation: monitor-show 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .chevron {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -129,5 +192,11 @@
   }
   to {
     clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes monitor-show {
+  from {
+    opacity: 0;
   }
 }

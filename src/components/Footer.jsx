@@ -1,25 +1,25 @@
-const LINK = 'underline underline-offset-4'
+import { SECTION_TITLE, WRAP } from './layout'
 
 const Footer = ({ personalInfo }) => (
   <footer id="contact" aria-labelledby="contact-title" className="border-t border-rule">
-    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-16">
-      <h2 id="contact-title" className="font-serif text-[1.75rem] font-semibold leading-[1.3]">
+    <div className={`${WRAP} py-12`}>
+      <h2 id="contact-title" className={SECTION_TITLE}>
         연락
       </h2>
-      <ul className="mt-6 space-y-2">
+      <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
         <li>
-          <a href={`mailto:${personalInfo.email}`} className={LINK}>
+          <a href={`mailto:${personalInfo.email}`} className="text-link">
             {personalInfo.email}
           </a>
         </li>
         <li>
-          <a href={personalInfo.blog} target="_blank" rel="noopener noreferrer" className={LINK}>
+          <a href={personalInfo.blog} target="_blank" rel="noopener noreferrer" className="text-link">
             브런치에서 글 읽기
           </a>
         </li>
         <li className="text-ink-soft">{personalInfo.location}</li>
       </ul>
-      <p className="mt-10 text-sm text-ink-soft">
+      <p className="mt-8 text-[0.8125rem] tabular-nums text-ink-soft">
         © {new Date().getFullYear()} {personalInfo.name}
       </p>
     </div>

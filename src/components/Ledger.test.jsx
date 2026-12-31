@@ -18,11 +18,29 @@ const FULL = {
 }
 const MINIMAL = { id: 'p_min', name: '최소 항목 프로젝트' }
 const UNKNOWN_ROLE = { id: 'p_new', name: '새 역할 프로젝트', period: '미정', role: 'AI Engineer' }
+const NO_FILTER = { track: null, tech: null }
+const COUNTS = { pm: 1, architect: 0, dev: 0, ops: 1, teach: 0 }
+const TWO_SHOTS = [
+  { src: 'images/projects/a.jpg', title: '첫 화면' },
+  { src: 'images/projects/b.jpg', title: '둘째 화면' },
+]
+
+// jsdom은 제목 안의 조건 글자를 블록으로 보고 이름에 공백을 끼워 넣으므로 글자 그대로 비교한다
+const headingText = () => screen.getByRole('heading', { name: /^기록 \d+건/ }).textContent
 
 const renderLedger = (props = {}) => {
-  const handlers = { onToggle: vi.fn(), onClearFilter: vi.fn(), onPickTech: vi.fn() }
+  const handlers = { onToggle: vi.fn(), onClearFilter: vi.fn(), onPickTech: vi.fn(), onPickTrack: vi.fn() }
   render(
-    <Ledger projects={[FULL, MINIMAL]} filterLabel="" openIds={new Set()} today={TODAY} {...handlers} {...props} />,
+    <Ledger
+      projects={[FULL, MINIMAL]}
+      filter={NO_FILTER}
+      filterLabel=""
+      trackCounts={COUNTS}
+      openIds={new Set()}
+      today={TODAY}
+      {...handlers}
+      {...props}
+    />,
   )
   return handlers
 }
@@ -35,7 +53,40 @@ describe('Ledger', () => {
     expect(screen.getByRole('heading', { name: '기록 2건' })).toBeTruthy()
     expect(screen.getAllByRole('button', { expanded: false })).toHaveLength(2)
     expect(screen.getByText('2024.01 – 2024.12')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: '전체 보기' })).toBeNull()
+  })
+
+  it('걸러 보지 않을 때는 "전체"가 눌린 상태다', () => {
+    renderLedger()
+    expect(screen.getByRole('button', { name: '전체' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'PM 1' }).getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('역할 버튼은 그 역할의 건수를 적고, 누르면 트랙 id를 넘긴다', () => {
+    const { onPickTrack } = renderLedger()
+    for (const name of ['PM 1', '아키텍트 0', '개발 0', '운영 1', '강의 0']) {
+      expect(screen.getByRole('button', { name })).toBeTruthy()
+    }
+    fireEvent.click(screen.getByRole('button', { name: '운영 1' }))
+    expect(onPickTrack).toHaveBeenCalledWith('ops')
+  })
+
+  it('걸러 보는 역할은 눌린 상태로 표시한다', () => {
+    renderLedger({ filter: { track: 'ops', tech: null }, filterLabel: '운영 트랙' })
+    expect(screen.getByRole('button', { name: '운영 1' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: '전체' }).getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('걸러 보는 기술은 해제하는 버튼으로 보여 준다', () => {
+    const { onPickTech } = renderLedger({ filter: { track: null, tech: 'LLM' }, filterLabel: 'LLM' })
+    fireEvent.click(screen.getByRole('button', { name: 'LLM 조건 해제' }))
+    expect(onPickTech).toHaveBeenCalledWith('LLM')
+  })
+
+  it('"전체"를 누르면 걸러 보기를 해제한다', () => {
+    const { onClearFilter } = renderLedger({ filter: { track: 'dev', tech: null }, filterLabel: '개발 트랙' })
+    expect(headingText()).toBe('기록 2건, 개발 트랙')
+    fireEvent.click(screen.getByRole('button', { name: '전체' }))
+    expect(onClearFilter).toHaveBeenCalled()
   })
 
   it('행을 누르면 그 프로젝트 id를 넘긴다', () => {
@@ -60,10 +111,16 @@ describe('Ledger', () => {
     expect(onPickTech).toHaveBeenCalledWith('NodeJs')
   })
 
+  it('화면이 있는 기록은 접힌 행에도 첫 화면을 작게 보여 준다', () => {
+    renderLedger({ projects: [{ ...FULL, images: TWO_SHOTS }] })
+    const row = screen.getByRole('button', { name: /전체 항목 프로젝트/ })
+    expect(row.querySelector('img').getAttribute('src')).toBe('images/projects/a.jpg')
+  })
+
   it('링크와 화면이 있으면 보여 준다', () => {
     const project = {
       ...FULL,
-      images: [{ src: 'images/projects/a.jpg', title: '첫 화면' }],
+      images: [TWO_SHOTS[0]],
       links: { blog: ['https://brunch.co.kr/@a/1', 'https://brunch.co.kr/@a/2'], website: 'https://example.com' },
     }
     renderLedger({ projects: [project], openIds: new Set(['p_full']) })
@@ -72,12 +129,22 @@ describe('Ledger', () => {
     expect(screen.getByRole('link', { name: '웹사이트' }).getAttribute('rel')).toBe('noopener noreferrer')
   })
 
+  it('화면이 여러 장이면 작은 화면을 눌러 큰 화면을 바꾼다', () => {
+    renderLedger({ projects: [{ ...FULL, images: TWO_SHOTS }], openIds: new Set(['p_full']) })
+    expect(screen.getByRole('button', { name: '첫 화면 크게 보기' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '첫 화면' }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: '둘째 화면' }))
+    expect(screen.getByRole('button', { name: '둘째 화면 크게 보기' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '둘째 화면' }).getAttribute('aria-pressed')).toBe('true')
+  })
+
   it('불러오지 못한 이미지는 숨긴다', () => {
     const project = { ...FULL, images: [{ src: 'images/projects/missing.jpg', title: '없는 화면' }] }
     renderLedger({ projects: [project], openIds: new Set(['p_full']) })
     fireEvent.error(screen.getByRole('button', { name: '없는 화면 크게 보기' }).querySelector('img'))
     expect(screen.queryByRole('button', { name: '없는 화면 크게 보기' })).toBeNull()
     expect(screen.queryByText('화면')).toBeNull()
+    expect(document.querySelector('img')).toBeNull()
   })
 
   it('항목이 거의 없는 프로젝트도 펼칠 수 있다', () => {
@@ -98,17 +165,15 @@ describe('Ledger', () => {
     expect(screen.getByText('문자열 개요')).toBeTruthy()
   })
 
-  it('걸러 보기 중이면 조건과 전체 보기 버튼을 보여 준다', () => {
-    const { onClearFilter } = renderLedger({ filterLabel: '개발 트랙' })
-    expect(screen.getByRole('heading', { name: '기록 2건, 개발 트랙' })).toBeTruthy()
+  it('조건에 맞는 기록이 없으면 안내하고 전체 보기를 권한다', () => {
+    const { onClearFilter } = renderLedger({
+      projects: [],
+      filter: { track: 'teach', tech: 'LLM' },
+      filterLabel: '강의 트랙, LLM',
+    })
+    expect(headingText()).toBe('기록 0건, 강의 트랙, LLM')
+    expect(screen.getByText('조건에 맞는 기록이 없습니다.')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '전체 보기' }))
     expect(onClearFilter).toHaveBeenCalled()
-  })
-
-  it('조건에 맞는 기록이 없으면 안내한다', () => {
-    renderLedger({ projects: [], filterLabel: '강의 트랙, LLM' })
-    expect(screen.getByRole('heading', { name: '기록 0건, 강의 트랙, LLM' })).toBeTruthy()
-    expect(screen.getByText('조건에 맞는 기록이 없습니다.')).toBeTruthy()
-    expect(screen.getByRole('button', { name: '전체 보기' })).toBeTruthy()
   })
 })

@@ -4,21 +4,31 @@ import Activities from './components/Activities'
 import CareerTimeline from './components/CareerTimeline'
 import Footer from './components/Footer'
 import Header from './components/Header'
+import Intro from './components/Intro'
 import Ledger from './components/Ledger'
+import Monitor from './components/Monitor'
 import TechIndex from './components/TechIndex'
+import { WRAP } from './components/layout'
 import {
   activityItems,
   buildTechIndex,
   buildTimeline,
   describeFilter,
+  featuredProjectId,
   filterProjects,
   projectIdFromHash,
+  projectNeighbors,
   toggleFilter,
+  trackCounts,
 } from './utils/career'
 
 const { personalInfo, projects } = portfolioData
 const activities = activityItems(portfolioData.activities)
+const counts = trackCounts(projects)
 const NO_FILTER = { track: null, tech: null }
+// 첫 화면에 이름을 적는 최근 작업의 수. 목록은 최신순이다.
+const RECENT_COUNT = 3
+const recent = projects.slice(0, RECENT_COUNT)
 
 function App() {
   const today = useMemo(() => new Date(), [])
@@ -29,12 +39,15 @@ function App() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [filter, setFilter] = useState(NO_FILTER)
   const [openIds, setOpenIds] = useState(() => new Set())
+  // 모니터에 올라가 있는 프로젝트
+  const [selectedId, setSelectedId] = useState(() => featuredProjectId(projects))
   // 같은 곳으로 다시 이동할 수 있도록 매번 새 객체를 넣는다
   const [scrollTarget, setScrollTarget] = useState(null)
 
   const visibleProjects = useMemo(() => filterProjects(projects, filter), [filter])
   const visibleIds = useMemo(() => new Set(visibleProjects.map((project) => project.id)), [visibleProjects])
   const filterLabel = describeFilter(filter)
+  const selected = projects.find((project) => project.id === selectedId)
 
   useEffect(() => {
     if (!import.meta.env.DEV) return
@@ -53,6 +66,7 @@ function App() {
       filterProjects(projects, current).some((project) => project.id === id) ? current : NO_FILTER,
     )
     setOpenIds((current) => new Set(current).add(id))
+    setSelectedId(id)
     setScrollTarget({ id })
   }, [])
 
@@ -81,11 +95,18 @@ function App() {
       else next.delete(id)
       return next
     })
-    if (opening) window.history.replaceState(null, '', `#${id}`)
+    if (opening) {
+      setSelectedId(id)
+      window.history.replaceState(null, '', `#${id}`)
+    }
   }
 
-  const pickFilter = (key, value) => {
-    setFilter((current) => toggleFilter(current, key, value))
+  // 역할 버튼은 기록 바로 옆에 있으므로 화면을 옮기지 않는다
+  const pickTrack = (trackId) => setFilter((current) => toggleFilter(current, 'track', trackId))
+
+  // 기술은 기록에서 먼 곳에서도 누르므로 기록으로 데려간다
+  const pickTech = (name) => {
+    setFilter((current) => toggleFilter(current, 'tech', name))
     setScrollTarget({ id: 'ledger' })
   }
 
@@ -112,24 +133,52 @@ function App() {
       </a>
       <Header personalInfo={personalInfo} dark={dark} onToggleTheme={toggleTheme} />
       <main>
-        <Activities activities={activities} />
+        <div
+          className={`${WRAP} grid grid-cols-[minmax(0,1fr)] items-center gap-8 pb-8 pt-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:pb-10 lg:pt-6`}
+        >
+          <Intro
+            personalInfo={personalInfo}
+            recent={recent}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            today={today}
+          />
+          {selected && (
+            <Monitor
+              project={selected}
+              neighbors={projectNeighbors(projects, selected.id)}
+              onSelect={setSelectedId}
+              onOpen={openProject}
+              today={today}
+            />
+          )}
+        </div>
         <CareerTimeline
           timeline={timeline}
-          filter={filter}
           visibleIds={visibleIds}
-          onToggleTrack={(trackId) => pickFilter('track', trackId)}
-          onOpenProject={openProject}
+          selectedId={selectedId}
+          onSelectProject={setSelectedId}
         />
+        <Activities activities={activities} />
         <Ledger
           projects={visibleProjects}
+          filter={filter}
           filterLabel={filterLabel}
+          trackCounts={counts}
           openIds={openIds}
           onToggle={toggleEntry}
+          onPickTrack={pickTrack}
+          onPickTech={pickTech}
           onClearFilter={clearFilter}
-          onPickTech={(name) => pickFilter('tech', name)}
           today={today}
         />
-        <TechIndex techIndex={techIndex} activeTech={filter.tech} onPickTech={(name) => pickFilter('tech', name)} />
+        <TechIndex
+          techIndex={techIndex}
+          startYear={timeline.years[0]}
+          endYear={today.getFullYear() + 1}
+          activeTech={filter.tech}
+          onPickTech={pickTech}
+        />
       </main>
       <Footer personalInfo={personalInfo} />
     </div>

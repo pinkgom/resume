@@ -29,6 +29,10 @@ const contrast = (a, b) => {
 }
 
 const TEXT = ['ink', 'ink-soft']
+// 페이지 배경 위에 얹는 면. 글자와 역할 표시가 이 위에도 놓인다.
+const SURFACES = ['surface', 'raised']
+// 모니터 화면(well)은 두 테마 모두 어둡고, 그 위 글자는 따로 둔다
+const WELL_TEXT = ['well-ink', 'well-soft']
 const MARKS = ['playhead', 'track-pm', 'track-architect', 'track-dev', 'track-ops', 'track-teach']
 
 describe.each([
@@ -38,7 +42,7 @@ describe.each([
   const tokens = readTokens(selector)
 
   it('필요한 토큰이 모두 있다', () => {
-    expect(Object.keys(tokens).sort()).toEqual(['paper', 'rule', ...TEXT, ...MARKS].sort())
+    expect(Object.keys(tokens).sort()).toEqual(['paper', 'rule', ...SURFACES, 'well', ...WELL_TEXT, ...TEXT, ...MARKS].sort())
   })
 
   it.each(TEXT)('글자색 %s은 배경과 4.5:1 이상이다', (name) => {
@@ -47,5 +51,19 @@ describe.each([
 
   it.each(MARKS)('표시색 %s은 배경과 3:1 이상이다', (name) => {
     expect(contrast(tokens[name], tokens.paper)).toBeGreaterThanOrEqual(3)
+  })
+
+  describe.each(SURFACES)('%s 면 위에서', (surface) => {
+    it.each(TEXT)('글자색 %s은 4.5:1 이상이다', (name) => {
+      expect(contrast(tokens[name], tokens[surface])).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it.each(MARKS)('표시색 %s은 3:1 이상이다', (name) => {
+      expect(contrast(tokens[name], tokens[surface])).toBeGreaterThanOrEqual(3)
+    })
+  })
+
+  it.each(WELL_TEXT)('모니터 화면 위의 글자색 %s은 4.5:1 이상이다', (name) => {
+    expect(contrast(tokens[name], tokens.well)).toBeGreaterThanOrEqual(4.5)
   })
 })

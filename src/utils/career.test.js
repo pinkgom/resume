@@ -4,6 +4,7 @@ import {
   buildTechIndex,
   buildTimeline,
   describeFilter,
+  featuredProjectId,
   filterProjects,
   formatPeriod,
   activityItems,
@@ -11,10 +12,16 @@ import {
   packLanes,
   parsePeriod,
   projectIdFromHash,
+  projectImages,
+  projectNeighbors,
   roleTracks,
+  splitIntro,
   splitTech,
+  splitTechIndex,
+  techSpan,
   toList,
   toggleFilter,
+  trackCounts,
 } from './career'
 
 // 2026-09-30. 9월은 30일이므로 now = 24320 + 29/30
@@ -443,4 +450,139 @@ describe('projectIdFromHash', () => {
       expect(projectIdFromHash(hash, PROJECTS)).toBeNull()
     },
   )
+})
+
+describe('splitIntro', () => {
+  it('첫 문장을 머리글로, 나머지를 본문으로 나눈다', () => {
+    expect(splitIntro('시스템을 만듭니다. 2002년에 시작했고, 지금은 AI를 합니다.')).toEqual({
+      lead: '시스템을 만듭니다.',
+      rest: '2002년에 시작했고, 지금은 AI를 합니다.',
+    })
+  })
+
+  it('한 문장이면 전부 머리글이다', () => {
+    expect(splitIntro('시스템을 만듭니다.')).toEqual({ lead: '시스템을 만듭니다.', rest: '' })
+  })
+
+  it('숫자 사이의 마침표에서는 나누지 않는다', () => {
+    expect(splitIntro('v1.0을 냈습니다. 다음은 v2입니다.').lead).toBe('v1.0을 냈습니다.')
+  })
+
+  it('문자열이 아니면 둘 다 빈 문자열이다', () => {
+    expect(splitIntro(undefined)).toEqual({ lead: '', rest: '' })
+  })
+
+  it('실제 소개 문장은 글자를 잃지 않고 둘로 나뉜다', () => {
+    const { lead, rest } = splitIntro(data.personalInfo.intro)
+    expect(rest).not.toBe('')
+    expect(`${lead} ${rest}`).toBe(data.personalInfo.intro)
+  })
+})
+
+describe('projectImages', () => {
+  it('주소가 있는 화면만 돌려준다', () => {
+    const images = [{ src: 'a.png', title: 'A' }, { title: '주소 없음' }, null, { src: '' }]
+    expect(projectImages({ images })).toEqual([{ src: 'a.png', title: 'A' }])
+  })
+
+  it('화면 목록이 없거나 배열이 아니면 빈 목록이다', () => {
+    expect(projectImages({})).toEqual([])
+    expect(projectImages({ images: 'a.png' })).toEqual([])
+    expect(projectImages(undefined)).toEqual([])
+  })
+})
+
+describe('featuredProjectId', () => {
+  it('화면이 있는 가장 앞의 프로젝트를 고른다', () => {
+    const projects = [{ id: 'a' }, { id: 'b', images: [{ src: 'b.png' }] }, { id: 'c', images: [{ src: 'c.png' }] }]
+    expect(featuredProjectId(projects)).toBe('b')
+  })
+
+  it('화면이 있는 프로젝트가 없으면 첫 프로젝트를 고른다', () => {
+    expect(featuredProjectId([{ id: 'a' }, { id: 'b' }])).toBe('a')
+  })
+
+  it('프로젝트가 없으면 null이다', () => {
+    expect(featuredProjectId([])).toBeNull()
+  })
+})
+
+describe('projectNeighbors', () => {
+  // 목록은 최신순이다
+  const projects = [{ id: 'new' }, { id: 'mid' }, { id: 'old' }]
+
+  it('앞뒤 프로젝트와 오래된 순 번호를 돌려준다', () => {
+    expect(projectNeighbors(projects, 'mid')).toEqual({ older: 'old', newer: 'new', position: 2, total: 3 })
+  })
+
+  it('가장 최근 프로젝트에는 다음이 없다', () => {
+    expect(projectNeighbors(projects, 'new')).toEqual({ older: 'mid', newer: null, position: 3, total: 3 })
+  })
+
+  it('가장 오래된 프로젝트에는 이전이 없다', () => {
+    expect(projectNeighbors(projects, 'old')).toEqual({ older: null, newer: 'mid', position: 1, total: 3 })
+  })
+
+  it('없는 id면 앞뒤가 없고 번호는 0이다', () => {
+    expect(projectNeighbors(projects, 'nope')).toEqual({ older: null, newer: null, position: 0, total: 3 })
+  })
+})
+
+describe('trackCounts', () => {
+  it('트랙마다 프로젝트 수를 센다', () => {
+    const projects = [
+      { role: 'Project Manager, Fullstack Developer' },
+      { role: 'Backend Developer' },
+      { role: 'IT Instructor' },
+      { role: 'AI Engineer' },
+    ]
+    expect(trackCounts(projects)).toEqual({ pm: 1, architect: 0, dev: 2, ops: 0, teach: 1 })
+  })
+})
+
+describe('splitTechIndex', () => {
+  const index = [
+    { name: 'A', count: 9 },
+    { name: 'B', count: 4 },
+    { name: 'C', count: 3 },
+    { name: 'D', count: 2 },
+    { name: 'E', count: 1 },
+  ]
+
+  it('여러 번 쓴 기술을 위로, 나머지를 아래로 나눈다', () => {
+    const { top, rest } = splitTechIndex(index)
+    expect(top.map((tech) => tech.name)).toEqual(['A', 'B', 'C'])
+    expect(rest.map((tech) => tech.name)).toEqual(['D', 'E'])
+  })
+
+  it('위쪽은 정한 개수를 넘지 않는다', () => {
+    const { top, rest } = splitTechIndex(index, { limit: 2 })
+    expect(top.map((tech) => tech.name)).toEqual(['A', 'B'])
+    expect(rest.map((tech) => tech.name)).toEqual(['C', 'D', 'E'])
+  })
+
+  it('실제 데이터의 기술을 하나도 빠뜨리지 않는다', () => {
+    const all = buildTechIndex(data.projects, TODAY)
+    const { top, rest } = splitTechIndex(all)
+    expect(top.length).toBeGreaterThan(0)
+    expect([...top, ...rest]).toEqual(all)
+  })
+})
+
+describe('techSpan', () => {
+  it('처음 쓴 해부터 마지막으로 쓴 해의 끝까지를 축의 비율로 돌려준다', () => {
+    expect(techSpan({ firstYear: 2012, lastYear: 2016 }, 2002, 2022)).toEqual({ left: 50, width: 25 })
+  })
+
+  it('한 해만 쓴 기술도 한 해 너비를 가진다', () => {
+    expect(techSpan({ firstYear: 2021, lastYear: 2021 }, 2002, 2022)).toEqual({ left: 95, width: 5 })
+  })
+
+  it('축을 벗어난 부분은 잘라 낸다', () => {
+    expect(techSpan({ firstYear: 2000, lastYear: 2030 }, 2002, 2022)).toEqual({ left: 0, width: 100 })
+  })
+
+  it('연도를 모르면 null이다', () => {
+    expect(techSpan({ firstYear: null, lastYear: null }, 2002, 2022)).toBeNull()
+  })
 })
