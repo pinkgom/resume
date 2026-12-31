@@ -6,6 +6,7 @@ import {
   describeFilter,
   filterProjects,
   formatPeriod,
+  activityItems,
   linkItems,
   packLanes,
   parsePeriod,
@@ -363,6 +364,12 @@ describe('linkItems', () => {
     ])
   })
 
+  it('인터뷰 링크에 이름을 붙인다', () => {
+    expect(linkItems({ interview: 'http://tech.kobeta.com/a' })).toEqual([
+      { label: '인터뷰', url: 'http://tech.kobeta.com/a' },
+    ])
+  })
+
   it('모르는 키는 키 이름을 그대로 쓴다', () => {
     expect(linkItems({ github: 'https://github.com/pinkgom' })).toEqual([
       { label: 'github', url: 'https://github.com/pinkgom' },
@@ -375,6 +382,51 @@ describe('linkItems', () => {
 
   it.each([undefined, null, {}])('%j은 빈 목록이다', (links) => {
     expect(linkItems(links)).toEqual([])
+  })
+})
+
+describe('activityItems', () => {
+  it('날짜, 종류, 제목, 기관, 링크를 그대로 돌려준다', () => {
+    expect(
+      activityItems([
+        {
+          date: '2026.09.03',
+          kind: '수상',
+          title: '제53회 한국방송대상 개인상 방송기술 부문',
+          org: '한국방송협회',
+          linkLabel: '인터뷰',
+          url: 'http://tech.kobeta.com/a',
+        },
+      ]),
+    ).toEqual([
+      {
+        date: '2026.09.03',
+        kind: '수상',
+        title: '제53회 한국방송대상 개인상 방송기술 부문',
+        org: '한국방송협회',
+        linkLabel: '인터뷰',
+        url: 'http://tech.kobeta.com/a',
+      },
+    ])
+  })
+
+  it('빠진 값은 빈 문자열로, 링크 이름은 "바로가기"로 채운다', () => {
+    expect(activityItems([{ title: 'KOBA 강연', url: 'https://example.com' }])).toEqual([
+      { date: '', kind: '', title: 'KOBA 강연', org: '', linkLabel: '바로가기', url: 'https://example.com' },
+    ])
+  })
+
+  it('http(s)가 아닌 주소는 링크 없이 보여 준다', () => {
+    expect(activityItems([{ title: '기고', url: 'javascript:alert(1)' }])[0].url).toBeNull()
+    expect(activityItems([{ title: '기고' }])[0].url).toBeNull()
+  })
+
+  it('제목이 없는 항목은 버린다', () => {
+    expect(activityItems([{ date: '2026.03' }, { title: '  ' }, null, 'x'])).toEqual([])
+  })
+
+  it.each([undefined, null, {}, 'x'])('%j은 빈 목록이다', (activities) => {
+    expect(activityItems(activities)).toEqual([])
   })
 })
 

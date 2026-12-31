@@ -7,6 +7,7 @@
 ## 구성
 
 - **머리**: 이름, 직함, 소개, 연락 링크
+- **수상·대외 활동**: 수상, 강연, 기고를 날짜순으로 적은 목록. 줄마다 인터뷰나 원문 링크가 있다.
 - **타임라인**: 역할별 5개 트랙(PM, 아키텍트, 개발, 운영, 강의)에 프로젝트를 클립으로 올린 도표. 빨간 세로선이 오늘이고, 빗금은 예정된 기간이다. 클립을 누르면 해당 기록으로 이동한다.
 - **기록**: 모든 프로젝트의 단일 목록. 행을 누르면 그 자리에서 펼쳐진다. 기록마다 주소가 있다(예: `#project_magic`).
 - **기술**: 프로젝트 데이터에서 자동 집계한 색인. 기술이나 트랙 이름을 누르면 기록을 걸러 본다.
@@ -34,6 +35,7 @@ resume/
 │   │   └── career.js           # 기간 해석, 트랙 분류, 타임라인 구성, 기술 색인, 걸러 보기
 │   ├── components/
 │   │   ├── Header.jsx          # 소개 영역
+│   │   ├── Activities.jsx      # 수상·대외 활동
 │   │   ├── CareerTimeline.jsx  # 타임라인
 │   │   ├── Ledger.jsx          # 기록 목록
 │   │   ├── LedgerEntry.jsx     # 기록 한 행과 펼친 내용
@@ -88,7 +90,8 @@ npm run preview  # 빌드 결과 미리보기
 
 - `period`는 `2024.01 ~ 2024.12` 또는 `2027.01 - 진행중` 형식으로 적는다. 다른 형식이면 기록에는 적은 그대로 나오고 타임라인에서는 빠진다.
 - `role`의 각 역할은 단어로 트랙이 정해진다: Manager·Leader → PM, Architect → 아키텍트, Developer → 개발, DevOps·Operator·QA·Maintenance → 운영, Instructor → 강의. 새 단어를 쓰려면 `src/utils/career.js`의 `TRACKS`에 추가한다.
-- `links`의 키는 `blog`, `website`, `youtube`, `android`, `ios`. `blog`는 배열도 된다.
+- `links`의 키는 `blog`, `interview`, `website`, `youtube`, `android`, `ios`. `blog`는 배열도 된다.
+- 수상·강연·기고는 `activities` 배열에 `date`, `kind`, `title`, `org`, `linkLabel`, `url`로 적는다. 적은 순서대로 나오므로 최근 것을 앞에 둔다. `title`이 없으면 나오지 않는다.
 - 개발 서버에서는 타임라인에 올라가지 못한 프로젝트가 콘솔 경고로 나온다.
 
 ## 디자인

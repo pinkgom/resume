@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import portfolioData from '../data/portfolio-data.json'
+import Activities from './components/Activities'
 import CareerTimeline from './components/CareerTimeline'
 import Footer from './components/Footer'
 import Header from './components/Header'
 import Ledger from './components/Ledger'
 import TechIndex from './components/TechIndex'
 import {
+  activityItems,
   buildTechIndex,
   buildTimeline,
   describeFilter,
@@ -15,6 +17,7 @@ import {
 } from './utils/career'
 
 const { personalInfo, projects } = portfolioData
+const activities = activityItems(portfolioData.activities)
 const NO_FILTER = { track: null, tech: null }
 
 function App() {
@@ -109,6 +112,7 @@ function App() {
       </a>
       <Header personalInfo={personalInfo} dark={dark} onToggleTheme={toggleTheme} />
       <main>
+        <Activities activities={activities} />
         <CareerTimeline
           timeline={timeline}
           filter={filter}

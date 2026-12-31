@@ -9,6 +9,40 @@
         "profileImage": "images/profile_background.jpg",
         "intro": "방송국에서 현장에서 사용되는 시스템을 설계하고 만듭니다. 2002년 통신망 관리 시스템 개발로 시작해 아키텍트와 IT 강사, 프로젝트 관리를 거쳤고, 지금은 방송에 쓰이는 AI 서비스를 연구 개발하고 있습니다."
     },
+    "activities": [
+        {
+            "date": "2026.09.03",
+            "kind": "수상",
+            "title": "제53회 한국방송대상 개인상 방송기술 부문",
+            "org": "한국방송협회",
+            "linkLabel": "인터뷰",
+            "url": "http://tech.kobeta.com/%EC%9D%B8%ED%84%B0%EB%B7%B0-%EC%A0%9C53%ED%9A%8C-%ED%95%9C%EA%B5%AD%EB%B0%A9%EC%86%A1%EB%8C%80%EC%83%81-%EB%B0%A9%EC%86%A1%EA%B8%B0%EC%88%A0%EC%83%81_%EC%95%88%EA%B2%BD%EC%B0%AC-mbc-%EB%B6%80/"
+        },
+        {
+            "date": "2026.05.13",
+            "kind": "강연",
+            "title": "KOBA 2026 미디어 컨퍼런스 「AI 시대, 코딩을 멈춘 개발자 이야기」",
+            "org": "",
+            "linkLabel": "세션 소개",
+            "url": "https://conference.kobashow.com/kor/conference/0513_05.asp"
+        },
+        {
+            "date": "2026.03",
+            "kind": "기고",
+            "title": "월간 방송작가 「AI 시대, 코딩을 멈춘 개발자가 전하는 것들」",
+            "org": "",
+            "linkLabel": "글 읽기",
+            "url": "http://www.ktrwawebzine.kr/page/vol240/06.html"
+        },
+        {
+            "date": "2025.12",
+            "kind": "수상",
+            "title": "2025 방송기술대상 대상",
+            "org": "한국방송기술인연합회",
+            "linkLabel": "인터뷰",
+            "url": "http://tech.kobeta.com/%EC%9D%B8%ED%84%B0%EB%B7%B0-2025-%EB%B0%A9%EC%86%A1%EA%B8%B0%EC%88%A0%EB%8C%80%EC%83%81-%EB%8C%80-%EC%83%81-mbc-%EC%95%88%EA%B2%BD%EC%B0%AC/"
+        }
+    ],
     "projects": [
         {
             "id": "project_mnote",
@@ -318,7 +352,8 @@
                 }
             ],
             "links": {
-                "blog": "https://brunch.co.kr/@joypinkgom/224"
+                "blog": "https://brunch.co.kr/@joypinkgom/224",
+                "interview": "http://tech.kobeta.com/%EC%9D%B8%ED%84%B0%EB%B7%B0-2025-%EB%B0%A9%EC%86%A1%EA%B8%B0%EC%88%A0%EB%8C%80%EC%83%81-%EB%8C%80-%EC%83%81-mbc-%EC%95%88%EA%B2%BD%EC%B0%AC/"
             }
         },
         {
@@ -382,7 +417,8 @@
                 }
             ],
             "links": {
-                "blog": "https://brunch.co.kr/@joypinkgom/223"
+                "blog": "https://brunch.co.kr/@joypinkgom/223",
+                "interview": "http://tech.kobeta.com/%EC%9D%B8%ED%84%B0%EB%B7%B0-%EC%A0%9C53%ED%9A%8C-%ED%95%9C%EA%B5%AD%EB%B0%A9%EC%86%A1%EB%8C%80%EC%83%81-%EB%B0%A9%EC%86%A1%EA%B8%B0%EC%88%A0%EC%83%81_%EC%95%88%EA%B2%BD%EC%B0%AC-mbc-%EB%B6%80/"
             }
         },
         {
@@ -410,7 +446,8 @@
                 }
             ],
             "links": {
-                "blog": "https://brunch.co.kr/@joypinkgom/212"
+                "blog": "https://brunch.co.kr/@joypinkgom/212",
+                "interview": "http://tech.kobeta.com/%EC%9D%B8%ED%84%B0%EB%B7%B0-%EC%A0%9C53%ED%9A%8C-%ED%95%9C%EA%B5%AD%EB%B0%A9%EC%86%A1%EB%8C%80%EC%83%81-%EB%B0%A9%EC%86%A1%EA%B8%B0%EC%88%A0%EC%83%81_%EC%95%88%EA%B2%BD%EC%B0%AC-mbc-%EB%B6%80/"
             }
         },
         {
@@ -492,7 +529,8 @@
                 }
             ],
             "links": {
-                "blog": "https://brunch.co.kr/@joypinkgom/211"
+                "blog": "https://brunch.co.kr/@joypinkgom/211",
+                "interview": "http://tech.kobeta.com/%EC%9D%B8%ED%84%B0%EB%B7%B0-2025-%EB%B0%A9%EC%86%A1%EA%B8%B0%EC%88%A0%EB%8C%80%EC%83%81-%EB%8C%80-%EC%83%81-mbc-%EC%95%88%EA%B2%BD%EC%B0%AC/"
             }
         },
         {

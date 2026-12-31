@@ -188,8 +188,11 @@ export function describeFilter(filter) {
   return parts.join(', ')
 }
 
+const HTTP_URL = /^https?:\/\//
+
 const LINK_LABELS = {
   blog: '블로그 글',
+  interview: '인터뷰',
   website: '웹사이트',
   youtube: 'YouTube',
   android: 'Android 앱',
@@ -201,13 +204,30 @@ export function linkItems(links) {
   for (const [key, value] of Object.entries(links ?? {})) {
     const label = LINK_LABELS[key] ?? key
     const urls = (Array.isArray(value) ? value : [value]).filter(
-      (url) => typeof url === 'string' && /^https?:\/\//.test(url),
+      (url) => typeof url === 'string' && HTTP_URL.test(url),
     )
     urls.forEach((url, index) => {
       items.push({ label: urls.length > 1 ? `${label} ${index + 1}` : label, url })
     })
   }
   return items
+}
+
+const text = (value) => (typeof value === 'string' ? value.trim() : '')
+
+// 수상·강연·기고 목록. 제목이 없는 항목은 버리고, http(s)가 아닌 주소는 링크 없이 둔다.
+export function activityItems(activities) {
+  if (!Array.isArray(activities)) return []
+  return activities
+    .filter((activity) => text(activity?.title))
+    .map((activity) => ({
+      date: text(activity.date),
+      kind: text(activity.kind),
+      title: text(activity.title),
+      org: text(activity.org),
+      linkLabel: text(activity.linkLabel) || '바로가기',
+      url: HTTP_URL.test(text(activity.url)) ? text(activity.url) : null,
+    }))
 }
 
 export function projectIdFromHash(hash, projects) {

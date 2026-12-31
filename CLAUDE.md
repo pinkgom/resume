@@ -43,6 +43,7 @@ resume/
 
 - `utils/career.js`: Pure data logic (period parsing, role → track mapping, lane packing, tech index, filtering)
 - `Header.jsx`: Name, titles, intro, contact links
+- `Activities.jsx`: Awards, talks and articles list (`activities` in the data file)
 - `CareerTimeline.jsx`: Five role tracks with project clips and a "today" playhead
 - `Ledger.jsx` / `LedgerEntry.jsx`: Single project list, entries expand in place, each has a `#project_id` URL
 - `ImageViewer.jsx`: Native `<dialog>` screenshot viewer

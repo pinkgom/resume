@@ -5,7 +5,7 @@ import data from '../data/portfolio-data.json'
 import App from './App'
 import { filterProjects, roleTracks, splitTech } from './utils/career'
 
-const { personalInfo, projects } = data
+const { personalInfo, projects, activities } = data
 const entryButton = (id) => document.getElementById(id).querySelector('button[aria-expanded]')
 const ledgerHeading = () => screen.getByRole('heading', { name: /^기록 \d+건/ }).textContent
 const expandedCount = () => document.querySelectorAll('button[aria-expanded="true"]').length
@@ -28,6 +28,17 @@ describe('App', () => {
     expect(screen.getByText(personalInfo.intro)).toBeTruthy()
     const mailLinks = screen.getAllByRole('link', { name: personalInfo.email })
     expect(mailLinks[0].getAttribute('href')).toBe(`mailto:${personalInfo.email}`)
+  })
+
+  it('수상·대외 활동을 제목과 링크로 보여 준다', () => {
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 2, name: '수상·대외 활동' })).toBeTruthy()
+    expect(activities.length).toBeGreaterThan(0)
+    const section = document.getElementById('activities')
+    for (const activity of activities) {
+      expect(section.textContent).toContain(activity.title)
+      expect(section.querySelector(`a[href="${activity.url}"]`)).toBeTruthy()
+    }
   })
 
   it('모든 프로젝트를 접힌 행으로 보여 준다', () => {
