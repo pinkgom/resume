@@ -11,16 +11,118 @@
     },
     "projects": [
         {
-            "id": "project_mschedule",
-            "name": "근무표 관리 시스템(MSchedule, 엠스케줄)",
-            "nameEn": "MSchedule(M Schedule)",
-            "period": "2026.08 - 2026.10",
+            "id": "project_mnote",
+            "name": "전자연구노트 시스템(MNote, 엠노트)",
+            "nameEn": "MNote(M Note)",
+            "period": "2026.12 - 2026.12",
+            "status": "Complete",
+            "role": "Project Manager, Software Architect, Fullstack Developer",
+            "description": [
+                "국가연구개발과제의 연구노트를 쓰고, 기록자·점검자가 서명하고, 고친 흔적을 남기는 사내 전자연구노트 웹 서비스(여러 과제 공용)",
+                "저장된 기록은 누구도 흔적 없이 바꿀 수 없는 추가 전용 설계 — 앱 DB 계정에 UPDATE·DELETE 권한을 주지 않고 DB 트리거로 한 번 더 막는 이중 보호",
+                "모든 버전·서명·사건을 해시 체인 장부에 잇고 매일 끝값(앵커)을 DB 밖으로 내보내 위·변조를 사후 검증(무결성 검사 8종)",
+                "2026.12 v1.0.0 운영 서버 배포 — 화면 30개, API 78개, 테이블 38개 규모"
+            ],
+            "tasks": [
+                "프로젝트 관리 — 정책 결정, 버전 확정, 배포 승인, 디자인 방향 수립",
+                "서비스 아키텍처 수립(추가 전용 테이블 10개, DB 계정을 소유자·앱·검증 셋으로 분리, 테이블별 권한을 코드 한 곳에서 정의)",
+                "기록 작성 화면 개발(양식, 자동 임시저장·충돌 처리, 표·이미지 본문 편집기, 첨부 변조 검출)",
+                "버전 이력·두 버전 비교, 기록자 서명 → 점검 서명·반려 흐름 개발(서명마다 LDAP 재인증, 특정 버전의 해시에 서명)",
+                "해시 체인 장부·일일 앵커·무결성 전체 검증 8종 개발(테스트 우선)",
+                "열람대장 개발(누가 언제 어떤 자격으로 봤는지 기록, 기록을 못 남기면 열람도 실패)",
+                "PDF·보존용 묶음 내보내기 개발(PDF/A, 정본 JSON, 원본 첨부, 장부, 독립 검증 도구)",
+                "두 단계 권한 설계(전역 메뉴 기반 RBAC + 과제별 참여자 역할, 요청 시점에 DB에서 판정)",
+                "AI 작성 보조 개발(메모를 양식으로 나누기, 음성 받아쓰기, 이미지 글자·표 옮기기) — 제안만 하고 사람이 반영해야 기록에 포함",
+                "재사용 공통 관리 패키지(mbckit) 통합(회원·역할·메뉴·공지·피드백·감사 로그)",
+                "암호화 백업·복구 확인 스크립트 및 운영 문서 5종 작성"
+            ],
+            "techStack": "VibeCoding, Claude Code, FastAPI, SQLAlchemy, Alembic, NextJs, TypeScript, Tailwind, Base UI, ProseMirror, MySQL, Docker, nginx, WeasyPrint, Playwright, LLM/VLM, STT, LDAP",
+            "images": [
+                {
+                    "src": "images/projects/mnote_home.png",
+                    "title": "MNote 첫 화면 — 할 일과 최근 기록(가상 표본 데이터)"
+                },
+                {
+                    "src": "images/projects/mnote_notebook_list.png",
+                    "title": "MNote 연구노트 기록 목록"
+                },
+                {
+                    "src": "images/projects/mnote_write.png",
+                    "title": "MNote 기록 작성"
+                },
+                {
+                    "src": "images/projects/mnote_version_compare.png",
+                    "title": "MNote 버전 이력과 두 버전 비교"
+                },
+                {
+                    "src": "images/projects/mnote_integrity.png",
+                    "title": "MNote 무결성 검증"
+                }
+            ],
+            "links": {}
+        },
+        {
+            "id": "project_mpresentation",
+            "name": "HTML 발표 자료 플랫폼(mpresentation, 엠프레젠테이션)",
+            "nameEn": "mpresentation(M Presentation)",
+            "period": "2026.10 - 2026.12",
             "status": "Complete",
             "role": "Software Architect, Fullstack Developer",
             "description": [
-                "MBC 근무표(월간·데일리) 작성·결재·자동배당 사내 웹 서비스",
+                "파워포인트·키노트 없이 HTML로 발표 자료를 만들고, 고치고, 함께 보는 사내 플랫폼 — 덱 하나가 빌드 없이 브라우저에서 바로 열리는 정적 페이지",
+                "개발자는 저장소에서 AI 코딩 에이전트로, 일반 직원은 웹에서 자료(파일·링크·글)를 올리고 대화로 만들고 고치는 두 갈래 제작 — 요청마다 버전이 남아 되돌리기 가능",
+                "LLM 결과물을 믿지 않는 파이프라인 — 대기열 → 격리 컨테이너 실행 → 자동 검사 → 반입 검사 → 버전 저장, 검사를 통과한 결과만 덱이 됨",
+                "템플릿 107개(12묶음), 덱 51개·슬라이드 1,167장 규모"
+            ],
+            "tasks": [
+                "서비스 아키텍처 수립 및 설계 문서 23건·구현 계획 24건 작성",
+                "템플릿 107개와 모든 템플릿이 지키는 공통 약속(주소 꼴·클래스 이름) 설계 — 대문·PDF·캡처 도구가 약속에만 의존",
+                "대문 개발(연·월 모니터 월, 훑어보기, 검색, 공개 범위 설정, PDF·한 파일 HTML 내려받기)",
+                "웹 작성 파이프라인 개발(DB 테이블 대기열·작업자, 격리 Docker 컨테이너에서 Claude Code CLI 실행, 자동 검사·반입 검사, 버전·되돌리기)",
+                "작업 컨테이너 격리 설계(덱 폴더만 노출, 허용 목록 출구 프록시, LLM 인증 정보는 프록시에만 보관)",
+                "정적 파일 접근 제어 개발(nginx auth_request로 요청마다 열람 권한 판정, 볼 수 없는 덱은 404)",
+                "자동 검사 도구 개발(글 넘침·잘림·대비, 차트 막대 길이와 값의 일치, 넘김 중 배경 튐·깜빡임 프레임 단위 검사)",
+                "명령줄 도구 34개 개발(새 덱 만들기, PDF·한 파일 HTML 내보내기, 화면 캡처, 예고편 영상 생성 등)",
+                "슬라이드 작업 화면·관리 화면 개발(자료 넣기, 템플릿 고르기, 대화로 고치기, 발표자 노트 편집, 이력)",
+                "사내 공통 관리 모듈 통합(LDAP 인증, 역할·메뉴 권한, 감사 기록, 피드백)"
+            ],
+            "techStack": "VibeCoding, Claude Code, FastAPI, SQLAlchemy, Alembic, NextJs, NodeJs, Tailwind, Base UI, MySQL, Docker, nginx, Playwright, FFMPEG, LLM, LDAP",
+            "images": [
+                {
+                    "src": "images/projects/mpresentation_home.png",
+                    "title": "mpresentation 대문 — 모든 슬라이드를 모니터 월로 훑어보기(샘플 데이터)"
+                },
+                {
+                    "src": "images/projects/mpresentation_templates.png",
+                    "title": "mpresentation 템플릿 고르기"
+                },
+                {
+                    "src": "images/projects/mpresentation_studio_sources.png",
+                    "title": "mpresentation 소개 자료 — 웹에서 만들기(자료 넣기)"
+                },
+                {
+                    "src": "images/projects/mpresentation_studio_edit.png",
+                    "title": "mpresentation 소개 자료 — 대화로 고치기"
+                },
+                {
+                    "src": "images/projects/mpresentation_present_export.png",
+                    "title": "mpresentation 소개 자료 — 발표와 내보내기"
+                }
+            ],
+            "links": {}
+        },
+        {
+            "id": "project_mschedule",
+            "name": "근무표 관리 시스템(MSchedule, 엠스케줄)",
+            "nameEn": "MSchedule(M Schedule)",
+            "period": "2026.08 - 2026.12",
+            "status": "Complete",
+            "role": "Software Architect, Fullstack Developer",
+            "description": [
+                "MBC 근무표(월간·데일리) 작성·결재·자동배정 사내 웹 서비스 — 아나운서국 정식 오픈 후 다중 팀 구조로 확장",
                 "월간 근무 배정이 데일리 뉴스 배정을 파생으로 채우는 도메인 모델 — 근무유형·시간·제약을 전부 데이터로 두어 전사 확대 대응",
-                "CP-SAT 솔버 자동배당 + 독립 검증기 + 실패 사유·완화 제안 리포트(왜 이 사람인지, 왜 실패했는지 설명 가능한 배정)"
+                "순번 순차 배정 + OR-Tools CP-SAT 하이브리드 자동배정, 독립 검증기, 실패 사유·완화 제안 리포트(왜 이 사람인지, 왜 실패했는지 설명 가능한 배정)",
+                "2026.08 알파, 2026.10 정식 오픈(v1.0.0) 후 다부서 확장 2차 개발 — 화면 36개, API 157개, 테이블 32개 규모"
             ],
             "tasks": [
                 "프로젝트 관리, 요구사항 해독(한글 근무표 문서 3종 역공학) 및 서비스 아키텍처 수립",
@@ -30,12 +132,38 @@
                 "디자인 시스템 규율 수립(단일 액센트 + 데이터 색 3계층, WCAG·색각이상 검증 팔레트)",
                 "근무표 격자 편집(월간·데일리)·마스터 관리·PDF 인쇄 화면 개발",
                 "법정공휴일 자동 동기화 개발(공공데이터 특일 API 연동, 수기 우선권 동기화)",
-                "OR-Tools CP-SAT 자동배당 솔버·독립 검증기·실패 리포트 개발",
+                "자동배정 개발 — 순번 순차 채우기와 OR-Tools CP-SAT 솔버 하이브리드, 독립 검증기, 실패 리포트",
+                "하드 제약 13종 판정을 단일 모듈로 일원화(솔버·검증기·후보 조회가 같은 판정 공유), 선호/기피는 소프트 제약으로 분리",
+                "전원 오픈 기능 개발(내 근무, 휴가·근무불가·선호/기피 신청과 승인, 2단 결재, 교대 요청, 엑셀 내보내기, 메일·메신저 봇 알림)",
+                "인사시스템 휴가 연동 개발(MCP 클라이언트로 부재 정보를 매일 받아 개인 제약으로 자동 반영)",
+                "다중 팀 확장 설계·개발(타 부서 설문 3차·실물 근무표 대조 격차분석 23건 → 팀별 규칙·결재 단계 데이터화, 팀 간 데이터 격리)",
+                "인앱 사용자 가이드 26문서·스크린샷 자동 캡처, 인앱 피드백 AI 야간 분석 파이프라인 운영(정식 오픈까지 51건 처리)",
                 "멀티 에이전트 병렬 개발 워크플로 운영(세션 간 분담·상호 코드리뷰·품질 게이트)",
                 "재사용 공통 관리 패키지(mbckit) 통합(회원·RBAC·메뉴·감사로그·결재선 권한)"
             ],
-            "techStack": "VibeCoding, FastAPI, SQLAlchemy, Alembic, OR-Tools(CP-SAT), NextJs, Tailwind, Base UI, MySQL, Docker, LDAP",
-            "images": [],
+            "techStack": "VibeCoding, FastAPI, SQLAlchemy, Alembic, OR-Tools(CP-SAT), NextJs, Tailwind, Base UI, MySQL, Docker, LDAP, MCP, Playwright",
+            "images": [
+                {
+                    "src": "images/projects/mschedule_monthly.png",
+                    "title": "MSchedule 월간 근무표(가명 데모 데이터)"
+                },
+                {
+                    "src": "images/projects/mschedule_daily.png",
+                    "title": "MSchedule 데일리 근무표 — 자물쇠 칸은 월간에서 파생된 배정"
+                },
+                {
+                    "src": "images/projects/mschedule_failure_report.png",
+                    "title": "MSchedule 자동배정 실패 리포트"
+                },
+                {
+                    "src": "images/projects/mschedule_print.png",
+                    "title": "MSchedule 인쇄 레이아웃"
+                },
+                {
+                    "src": "images/projects/mschedule_guide.png",
+                    "title": "MSchedule 인앱 사용자 가이드"
+                }
+            ],
             "links": {}
         },
         {
@@ -48,21 +176,46 @@
             "description": [
                 "보도본부 기자·PD를 위한 AI 에이전트 웹 서비스",
                 "채팅 워크스페이스와 업무별 도구 페이지를 결합한 하이브리드 UX",
-                "사내 LLM/VLM 기반 데이터 주권 아키텍처(민감 원문의 외부 반출 차단)"
+                "사내 LLM/VLM 기본의 데이터 주권 아키텍처(외부 전송은 사용자 명시 선택과 화면 고지로 한정)",
+                "2026.08 알파 오픈, 사용자 피드백 63건을 야간 분석해 개선 — 화면 24개, API 111개 규모"
             ],
             "tasks": [
                 "프로젝트 관리, 기능 설계 및 서비스 아키텍처 수립",
-                "AI 업무 도구 19종 개발(보도자료 요약, 교열, 제목 추천, 기사 퇴고·발제, 외신 번역, 웹 검색 브리핑, 뉴스 모니터링 등)",
+                "AI 업무 도구 17종 개발(보도·취재자료 요약, 맞춤법·표현·문장 다듬기, 자막·제목 추천, 내 스타일 기사 초안, 외신 번역, 이슈 탐색 브리핑, 출입처 뉴스 팔로우 등)",
+                "팩트 체크 도구 개발(주장 추출 → 주장별 웹 검색 → 6단계 판정과 근거 목록, 1차 출처 우선 탐색)",
                 "LangGraph 기반 멀티 에이전트 오케스트레이션 개발(수퍼바이저 순차 체인, SSE 스트리밍, 사고 모드)",
                 "미디어 파이프라인 개발(외부영상 싱크 TC 워크스페이스, STT/TTS, 방송 타임코드 환산 및 편집실 포맷 5종 내보내기)",
                 "이미지 생성·편집 게이트웨이 개발(사내/사외 모델 카탈로그, 일일 한도 및 권한 게이팅)",
+                "외부 LLM 개인 선택 게이트웨이 개발(ChatGPT·Gemini, 권한·일일 한도·사용량 표시)",
+                "통합 소스 입력 개발(텍스트·파일·링크 반입, 문서 추출·OCR·영상 STT 잡)",
                 "국어원 표기 사전 기반 교열 더블체크 및 형태소 분석 게이트 설계",
-                "재사용 공통 관리 패키지(mbckit) 설계·개발(회원·RBAC·메뉴·공통코드·피드백·감사로그)",
+                "재사용 공통 관리 패키지(mbckit) 설계·개발(회원·RBAC·메뉴·공통코드·피드백·감사로그) — 별도 저장소로 분리해 사내 서비스 간 공유",
                 "LDAP 사내 인증 및 네이버웍스 조직 기반 접근 게이팅 연동",
-                "AI 야간 피드백 분석 파이프라인 구축(사용자 피드백 자동 분류·분석 문서 생성)"
+                "전역 피드백 위젯(화면 캡처·주석)과 AI 야간 피드백 분석 파이프라인 구축(자동 분류·분석 문서 생성, 작성자 답장 스레드)"
             ],
-            "techStack": "VibeCoding, FastAPI, LangGraph, NextJs, Tailwind, MySQL, Redis(arq), Docker, LLM/VLM, STT/TTS, FFMPEG, LDAP",
-            "images": [],
+            "techStack": "VibeCoding, FastAPI, SQLAlchemy, LangGraph, NextJs, TypeScript, Tailwind, shadcn/ui, MySQL, Redis(arq), Docker, LLM/VLM, STT/TTS, FFMPEG, LDAP",
+            "images": [
+                {
+                    "src": "images/projects/magic_home.png",
+                    "title": "MAGIC 업무 도구 홈"
+                },
+                {
+                    "src": "images/projects/magic_chat.png",
+                    "title": "MAGIC 채팅 워크스페이스"
+                },
+                {
+                    "src": "images/projects/magic_proofread.png",
+                    "title": "MAGIC 맞춤법·표현·문장 다듬기"
+                },
+                {
+                    "src": "images/projects/magic_fact_check.png",
+                    "title": "MAGIC 팩트 체크"
+                },
+                {
+                    "src": "images/projects/magic_sync_tc.png",
+                    "title": "MAGIC 외부영상 싱크 TC"
+                }
+            ],
             "links": {}
         },
         {
@@ -96,13 +249,48 @@
             "id": "project_ieum",
             "name": "디지털뉴스 컨텐츠 관리 시스템(IEUM, 이음)",
             "nameEn": "IEUM(Integrated Engine for Unified Media)",
-            "period": "2026.03 - 진행중",
-            "status": "In progress",
+            "period": "2026.03 - 2026.12",
+            "status": "Complete",
             "role": "Project Manager",
-            "description": ["방송 콘텐츠를 위한 CMS 솔루션 개발 프로젝트"],
-            "tasks": ["프로젝트 관리", "기능 설계 및 서비스 아키텍처 수립"],
-            "techStack": "VibeCoding, NextJs, NodeJs, PostgreSQL, Redis, LLM",
-            "images": [],
+            "description": [
+                "MBC 디지털뉴스 CMS — 기사 제작부터 디지털 유통, 홈페이지·앱 편성까지 한 시스템에서 처리(기존 기사 제작 시스템 대체)",
+                "기사 1건을 포털·동영상 플랫폼·자사 홈페이지·앱·뉴스 제휴 피드 규격으로 변환해 배포하는 원소스 멀티유즈 — 메시지 큐 기반 채널별 독립 배포 에이전트",
+                "수동·룰 기반 자동·엠바고 예약 배포, 편집 잠금·충돌 감지·병합, 사내 LLM 기반 AI 보조(맞춤법 검사, 기사 요약, 키워드 추출)",
+                "2026.10 베타, 2026.12 정식 오픈 후 안정 운영 — 화면 126개, API 344개, 배포 에이전트 8개 규모"
+            ],
+            "tasks": [
+                "프로젝트 관리 — 착수부터 베타 오픈, 정식 오픈, 운영 안정화까지",
+                "기능 설계 및 서비스 아키텍처 수립",
+                "통합테스트 시나리오 작성 및 테스트 도구 개발",
+                "오픈 준비 일정·체크리스트 운영 및 서비스 전환 총괄",
+                "브랜치 전략·CI·운영 배포 스크립트 등 릴리스 절차 정비(운영 릴리스 10회)",
+                "사용자 피드백 접수 기능 및 AI 야간 피드백 분석 자동화 운영",
+                "인앱 도움말 구축(화면별 스크린샷 86장)",
+                "아티클 화면 일부 기능 개발 및 개선"
+            ],
+            "techStack": "VibeCoding, NextJs, NodeJs, TypeScript, Tailwind, shadcn/ui, PostgreSQL, Redis, BullMQ, LangGraph, LLM, Playwright, Vitest, GitHub Actions",
+            "images": [
+                {
+                    "src": "images/projects/ieum_articles.png",
+                    "title": "IEUM 아티클 목록"
+                },
+                {
+                    "src": "images/projects/ieum_article_editor.png",
+                    "title": "IEUM 기사 편집기"
+                },
+                {
+                    "src": "images/projects/ieum_deployment_tasks.png",
+                    "title": "IEUM 배포 작업 현황"
+                },
+                {
+                    "src": "images/projects/ieum_main_channel.png",
+                    "title": "IEUM 메인 채널 화면 구성"
+                },
+                {
+                    "src": "images/projects/ieum_thumbnail_template.png",
+                    "title": "IEUM 썸네일 템플릿 관리"
+                }
+            ],
             "links": {}
         },
         {
