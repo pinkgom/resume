@@ -110,3 +110,6 @@ dist/
 
 # macOS
 .DS_Store
+
+# Claude Code 로컬 설정과 설치한 스킬
+.claude/
