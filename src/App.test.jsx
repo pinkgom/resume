@@ -46,6 +46,13 @@ describe('App', () => {
     }
   })
 
+  it('수상·대외 활동은 기술 다음, 연락 바로 위에 놓인다', () => {
+    render(<App />)
+    const sections = [...document.querySelectorAll('main > section')].map((section) => section.id)
+    expect(sections.slice(-2)).toEqual(['tech', 'activities'])
+    expect(document.querySelector('main').nextElementSibling.id).toBe('contact')
+  })
+
   it('모든 프로젝트를 접힌 행으로 보여 준다', () => {
     render(<App />)
     expect(ledgerHeading()).toBe(`기록 ${projects.length}건`)

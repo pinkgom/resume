@@ -159,7 +159,6 @@ function App() {
           selectedId={selectedId}
           onSelectProject={setSelectedId}
         />
-        <Activities activities={activities} />
         <Ledger
           projects={visibleProjects}
           filter={filter}
@@ -179,6 +178,7 @@ function App() {
           activeTech={filter.tech}
           onPickTech={pickTech}
         />
+        <Activities activities={activities} />
       </main>
       <Footer personalInfo={personalInfo} />
     </div>

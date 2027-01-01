@@ -45,11 +45,11 @@ resume/
 - `Header.jsx`: Top bar with name, section links and the theme toggle
 - `Intro.jsx`: First sentence of the intro as the headline, titles, the three most recent projects, contact links
 - `Monitor.jsx`: Shows the first screenshot of the selected project, with previous/next and a link to its ledger entry
-- `Activities.jsx`: Awards, talks and articles list (`activities` in the data file)
 - `CareerTimeline.jsx`: Five role tracks with project clips and a "today" playhead; clicking a clip puts that project on the monitor
 - `Ledger.jsx` / `LedgerEntry.jsx`: Single project list with role filter buttons, entries expand in place with a screenshot gallery, each has a `#project_id` URL
 - `ImageViewer.jsx`: Native `<dialog>` screenshot viewer
 - `TechIndex.jsx`: Tech index aggregated from project data (usage-span bars for the most used), click to filter
+- `Activities.jsx`: Awards, talks and articles list (`activities` in the data file)
 - `Footer.jsx`: Contact
 - `ThemeToggle.jsx`: Dark screen toggle
 - `icons.jsx` / `layout.js`: Inline line icons and shared width/title classes
