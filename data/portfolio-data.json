@@ -198,7 +198,9 @@
                     "title": "MSchedule 인앱 사용자 가이드"
                 }
             ],
-            "links": {}
+            "links": {
+                "blog": "https://brunch.co.kr/@joypinkgom/227"
+            }
         },
         {
             "id": "project_magic",
@@ -325,7 +327,9 @@
                     "title": "IEUM 썸네일 템플릿 관리"
                 }
             ],
-            "links": {}
+            "links": {
+                "blog": "https://brunch.co.kr/@joypinkgom/226"
+            }
         },
         {
             "id": "project_mspeak",
